@@ -1,6 +1,7 @@
 # cf_ai_ziven-chat_swe_2026
 
 A conversational AI chat application powered by Cloudflare Workers AI and Durable Objects, featuring persistent conversation memory using Meta's Llama 3.1 8B Instruct model.
+<img width="1270" height="663" alt="Screenshot 2025-10-03 at 17 38 34" src="https://github.com/user-attachments/assets/a62e5870-3bcc-489c-9911-d9b4a81b226b" />
 
 ## Live Demo
 
