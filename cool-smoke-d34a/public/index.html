@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Ziven’s Cloudflare AI Chat</title>
+		<style>
+			body {
+				font-family: Arial, sans-serif;
+				margin: 20px;
+				background: #fff8e1; /* high opacity yellow */
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+			}
+
+			header {
+				text-align: center;
+				margin-bottom: 20px;
+			}
+
+			h2 {
+				color: #f38020; /* Cloudflare orange */
+				margin: 0;
+			}
+
+			.subtitle {
+				font-size: 0.9rem;
+				opacity: 0.9;
+				color: #f39c12; /* high-opacity yellow accent */
+				margin-top: 4px;
+				font-style: italic;
+			}
+
+			#chat-container {
+				width: 95%;
+				max-width: 700px; /* slightly larger box */
+				background: white;
+				border-radius: 14px;
+				box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+				display: flex;
+				flex-direction: column;
+			}
+
+			#chat {
+				border-radius: 14px 14px 0 0;
+				padding: 18px;
+				height: 450px; /* slightly taller */
+				overflow-y: auto;
+				background: rgba(255, 236, 179, 0.9); /* high opacity yellow */
+				border-bottom: 1px solid #eee;
+			}
+
+			#input-container {
+				display: flex;
+				padding: 12px;
+				background: white;
+				border-radius: 0 0 14px 14px;
+			}
+
+			#input {
+				flex: 1;
+				padding: 12px;
+				border: 1px solid #ddd;
+				border-radius: 10px;
+				font-size: 1rem;
+				outline: none;
+			}
+
+			#send {
+				background: #f38020;
+				color: white;
+				border: none;
+				border-radius: 10px;
+				padding: 12px 18px;
+				margin-left: 10px;
+				cursor: pointer;
+				font-weight: bold;
+				transition: background 0.2s ease;
+			}
+
+			#send:hover {
+				background: #e86b00;
+			}
+
+			.message {
+				margin-bottom: 12px;
+				padding: 10px 14px;
+				border-radius: 10px;
+				max-width: 80%;
+				word-wrap: break-word;
+			}
+
+			.user {
+				background: #fff3e0;
+				color: #333;
+				align-self: flex-end;
+			}
+
+			.assistant {
+				background: #fffde7;
+				color: #2a2a2a;
+				align-self: flex-start;
+			}
+		</style>
+	</head>
+	<body>
+		<header>
+			<h2>Ziven’s Cloudflare AI Chat</h2>
+			<div class="subtitle">Built with Cloudflare’s Agentic Worker Framework and Durable Objects</div>
+		</header>
+
+		<div id="chat-container">
+			<div id="chat"></div>
+			<div id="input-container">
+				<input type="text" id="input" placeholder="Type your message..." />
+				<button id="send">Send</button>
+			</div>
+		</div>
+
+		<script>
+			(async () => {
+				const chatDiv = document.getElementById('chat');
+				const inputBox = document.getElementById('input');
+				const sendBtn = document.getElementById('send');
+
+				let userId = localStorage.getItem('userId');
+				if (!userId) {
+					userId = crypto.randomUUID();
+					localStorage.setItem('userId', userId);
+				}
+
+				function addMessage(role, text) {
+					const msgDiv = document.createElement('div');
+					msgDiv.className = 'message ' + role;
+					msgDiv.textContent = `${role}: ${text}`;
+					chatDiv.appendChild(msgDiv);
+					chatDiv.scrollTop = chatDiv.scrollHeight;
+				}
+
+				async function sendMessage() {
+					const message = inputBox.value.trim();
+					if (!message) return;
+
+					addMessage('user', message);
+					inputBox.value = '';
+
+					try {
+						const resp = await fetch('/api/chat', {
+							method: 'POST',
+							headers: { 'Content-Type': 'application/json' },
+							body: JSON.stringify({ userId, message }),
+						});
+						const data = await resp.json();
+						addMessage('assistant', data.reply || 'No reply');
+					} catch (err) {
+						addMessage('assistant', 'Error: ' + err.message);
+					}
+				}
+
+				sendBtn.onclick = sendMessage;
+				inputBox.addEventListener('keypress', (e) => {
+					if (e.key === 'Enter') sendMessage();
+				});
+			})();
+		</script>
+	</body>
+</html>
